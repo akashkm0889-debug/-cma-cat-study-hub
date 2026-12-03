@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+---
+<BaseLayout title="CMA-CAT Student Leaderboard | CMA-CAT Study Hub" description="View student rankings based on validated CMA-CAT mock test results.">
+  <Header />
+  <main class="subpage">
+    <div class="container">
+      <div class="eyebrow">CELEBRATE PROGRESS</div><h1>Student <span>Leaderboard</span></h1>
+      <p class="subpage-lead">A place to recognise consistent effort and verified test performance.</p>
+      <div class="notice-card"><strong>Leaderboard will be activated in Phase 6.</strong><p>Rankings will be based on eligible, validated test attempts. No sample or invented student scores will be displayed.</p></div>
+      <a class="button" href={`${import.meta.env.BASE_URL}`}>Back to home</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
