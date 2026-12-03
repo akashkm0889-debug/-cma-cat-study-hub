@@ -1,16 +1,187 @@
+
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+const redirectUrl = new URL(import.meta.env.BASE_URL, Astro.url).toString();
 ---
-<BaseLayout title="Student Registration | CMA-CAT Study Hub" description="Create a student account for CMA-CAT Study Hub.">
+
+<BaseLayout
+  title="Student Registration | CMA-CAT Study Hub"
+  description="Create your CMA-CAT Study Hub student account."
+>
   <Header />
+
   <main class="subpage">
     <div class="container">
-      <div class="eyebrow">JOIN THE STUDY HUB</div><h1>Create your <span>account</span></h1>
-      <div class="notice-card"><strong>Registration will be enabled in Phase 2.</strong><p>Supabase authentication, email verification and secure student profiles will be configured before accounts go live.</p></div>
-      <a class="button" href={`${import.meta.env.BASE_URL}`}>Explore the website</a>
+      <div class="eyebrow">JOIN THE STUDY HUB</div>
+      <h1>Create your <span>account</span></h1>
+      <p class="subpage-lead">
+        Register to access your personal CMA-CAT learning experience.
+      </p>
+
+      <form id="register-form" class="auth-card" data-redirect={redirectUrl}>
+        <label for="display_name">Full name</label>
+        <input id="display_name" type="text" placeholder="Enter your full name" required maxlength="80" />
+
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="Enter your email" required autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password" />
+
+        <label for="confirm_password">Confirm password</label>
+        <input id="confirm_password" type="password" placeholder="Enter password again" required minlength="8" autocomplete="new-password" />
+
+        <button class="button auth-button" type="submit" id="register-button">
+          Create Student Account
+        </button>
+
+        <p id="register-message" class="auth-message" role="status" aria-live="polite"></p>
+
+        <p class="auth-switch">
+          Already registered?
+          <a href={`${import.meta.env.BASE_URL}login/`}>Log in here</a>
+        </p>
+      </form>
     </div>
   </main>
+
   <Footer />
 </BaseLayout>
+
+<style>
+  .auth-card {
+    max-width: 510px;
+    margin-top: 30px;
+    padding: 30px;
+    background: white;
+    border: 1px solid #e7edf7;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px #334d7112;
+  }
+
+  .auth-card label {
+    display: block;
+    margin: 17px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #34445f;
+  }
+
+  .auth-card input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dfe6f2;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .auth-card input:focus {
+    border-color: #4778eb;
+    box-shadow: 0 0 0 3px #4778eb18;
+  }
+
+  .auth-button {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    margin-top: 25px;
+  }
+
+  .auth-button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  .auth-message {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 17px;
+    color: #2563eb;
+  }
+
+  .auth-switch {
+    text-align: center;
+    font-size: 13px;
+    color: #718097;
+    margin-top: 22px;
+  }
+
+  .auth-switch a {
+    color: #2563eb;
+    font-weight: 800;
+  }
+
+  @media(max-width: 500px) {
+    .auth-card {
+      padding: 22px 18px;
+    }
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase";
+
+  const form = document.querySelector<HTMLFormElement>("#register-form");
+
+  if (form) {
+    const button = document.querySelector<HTMLButtonElement>("#register-button");
+    const message = document.querySelector<HTMLParagraphElement>("#register-message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!button || !message) return;
+
+      const name = (document.querySelector<HTMLInputElement>("#display_name")?.value || "").trim();
+      const email = (document.querySelector<HTMLInputElement>("#email")?.value || "").trim();
+      const password = document.querySelector<HTMLInputElement>("#password")?.value || "";
+      const confirmPassword = document.querySelector<HTMLInputElement>("#confirm_password")?.value || "";
+
+      message.textContent = "";
+
+      if (password !== confirmPassword) {
+        message.textContent = "Your passwords do not match.";
+        return;
+      }
+
+      if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Creating account...";
+
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { display_name: name },
+            emailRedirectTo: form.dataset.redirect
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.user && data.user.identities?.length === 0) {
+          message.textContent = "An account may already exist with this email. Try logging in.";
+        } else {
+          message.textContent = "Registration submitted! Please check your email for the verification link before logging in.";
+          form.reset();
+        }
+      } catch (error) {
+        message.textContent = error instanceof Error
+          ? error.message
+          : "Registration failed. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Create Student Account";
+      }
+    });
+  }
+</script>
