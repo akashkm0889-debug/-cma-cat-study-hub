@@ -4,7 +4,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 
 const site = "https://akashkm0889-debug.github.io";
-const base = "/cma-cat-study-hub";
+const base = "/-cma-cat-study-hub";
 
 export default defineConfig({
   site,
