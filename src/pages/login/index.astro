@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+---
+<BaseLayout title="Student Login | CMA-CAT Study Hub" description="Log in to your CMA-CAT Study Hub student account.">
+  <Header />
+  <main class="subpage">
+    <div class="container">
+      <div class="eyebrow">WELCOME BACK</div><h1>Student <span>Login</span></h1>
+      <div class="notice-card"><strong>Student accounts are coming in Phase 2.</strong><p>Public study resources will remain accessible without login. Accounts will be used for saved progress and personal features.</p></div>
+      <a class="button" href={`${import.meta.env.BASE_URL}register/`}>Create an account</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
