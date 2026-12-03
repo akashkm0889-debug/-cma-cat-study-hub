@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akashkm0889-debug.github.io/cma-cat-study-hub/sitemap-index.xml
