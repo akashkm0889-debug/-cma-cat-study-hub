@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+---
+<BaseLayout title="CMA-CAT MCQ Practice | CMA-CAT Study Hub" description="Practise CMA-CAT multiple-choice questions by subject and chapter.">
+  <Header />
+  <main class="subpage">
+    <div class="container">
+      <div class="eyebrow">TEST YOUR UNDERSTANDING</div><h1>MCQ <span>Practice</span></h1>
+      <p class="subpage-lead">Build confidence through focused, topic-wise question practice.</p>
+      <div class="notice-card"><strong>Question practice engine is coming in Phase 4.</strong><p>Question import, answer validation, explanations, difficulty filters and practice sessions will be added in later phases.</p></div>
+      <a class="button" href={`${import.meta.env.BASE_URL}`}>Back to home</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
