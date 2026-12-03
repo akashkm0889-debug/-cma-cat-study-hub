@@ -1,16 +1,157 @@
+
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+const redirectUrl = new URL(import.meta.env.BASE_URL, Astro.url).toString();
 ---
-<BaseLayout title="Student Login | CMA-CAT Study Hub" description="Log in to your CMA-CAT Study Hub student account.">
+
+<BaseLayout
+  title="Student Login | CMA-CAT Study Hub"
+  description="Log in to your CMA-CAT Study Hub student account."
+>
   <Header />
+
   <main class="subpage">
     <div class="container">
-      <div class="eyebrow">WELCOME BACK</div><h1>Student <span>Login</span></h1>
-      <div class="notice-card"><strong>Student accounts are coming in Phase 2.</strong><p>Public study resources will remain accessible without login. Accounts will be used for saved progress and personal features.</p></div>
-      <a class="button" href={`${import.meta.env.BASE_URL}register/`}>Create an account</a>
+      <div class="eyebrow">WELCOME BACK</div>
+      <h1>Student <span>Login</span></h1>
+      <p class="subpage-lead">Continue your CMA-CAT preparation.</p>
+
+      <form id="login-form" class="auth-card" data-redirect={redirectUrl}>
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="Enter your email" required autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+
+        <button class="button auth-button" id="login-button" type="submit">
+          Log In
+        </button>
+
+        <p id="login-message" class="auth-message" role="status" aria-live="polite"></p>
+
+        <p class="auth-switch">
+          New student?
+          <a href={`${import.meta.env.BASE_URL}register/`}>Create an account</a>
+        </p>
+      </form>
     </div>
   </main>
+
   <Footer />
 </BaseLayout>
+
+<style>
+  .auth-card {
+    max-width: 510px;
+    margin-top: 30px;
+    padding: 30px;
+    background: white;
+    border: 1px solid #e7edf7;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px #334d7112;
+  }
+
+  .auth-card label {
+    display: block;
+    margin: 17px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #34445f;
+  }
+
+  .auth-card input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #dfe6f2;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .auth-card input:focus {
+    border-color: #4778eb;
+    box-shadow: 0 0 0 3px #4778eb18;
+  }
+
+  .auth-button {
+    width: 100%;
+    border: 0;
+    cursor: pointer;
+    margin-top: 25px;
+  }
+
+  .auth-button:disabled {
+    opacity: .6;
+    cursor: wait;
+  }
+
+  .auth-message {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 17px;
+    color: #2563eb;
+  }
+
+  .auth-switch {
+    text-align: center;
+    font-size: 13px;
+    color: #718097;
+    margin-top: 22px;
+  }
+
+  .auth-switch a {
+    color: #2563eb;
+    font-weight: 800;
+  }
+
+  @media(max-width: 500px) {
+    .auth-card {
+      padding: 22px 18px;
+    }
+  }
+</style>
+
+<script>
+  import { supabase } from "../../lib/supabase";
+
+  const form = document.querySelector<HTMLFormElement>("#login-form");
+
+  if (form) {
+    const button = document.querySelector<HTMLButtonElement>("#login-button");
+    const message = document.querySelector<HTMLParagraphElement>("#login-message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!button || !message) return;
+
+      const email = (document.querySelector<HTMLInputElement>("#email")?.value || "").trim();
+      const password = document.querySelector<HTMLInputElement>("#password")?.value || "";
+
+      button.disabled = true;
+      button.textContent = "Logging in...";
+      message.textContent = "";
+
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        });
+
+        if (error) throw error;
+
+        window.location.href = form.dataset.redirect || "/";
+      } catch (error) {
+        message.textContent = error instanceof Error
+          ? error.message
+          : "Login failed. Please try again.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "Log In";
+      }
+    });
+  }
+</script>
