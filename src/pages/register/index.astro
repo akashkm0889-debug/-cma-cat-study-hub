@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+---
+<BaseLayout title="Student Registration | CMA-CAT Study Hub" description="Create a student account for CMA-CAT Study Hub.">
+  <Header />
+  <main class="subpage">
+    <div class="container">
+      <div class="eyebrow">JOIN THE STUDY HUB</div><h1>Create your <span>account</span></h1>
+      <div class="notice-card"><strong>Registration will be enabled in Phase 2.</strong><p>Supabase authentication, email verification and secure student profiles will be configured before accounts go live.</p></div>
+      <a class="button" href={`${import.meta.env.BASE_URL}`}>Explore the website</a>
+    </div>
+  </main>
+  <Footer />
+</BaseLayout>
