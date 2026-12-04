@@ -41,7 +41,7 @@ const redirectUrl = "https://akashkm0889-debug.github.io/-cma-cat-study-hub/";
 
         <p class="auth-switch">
           Already registered?
-          <a href={`${import.meta.env.BASE_URL}login/`}>Log in here</a>
+          <a href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/login/`}>Log in here</a>
         </p>
       </form>
     </div>
