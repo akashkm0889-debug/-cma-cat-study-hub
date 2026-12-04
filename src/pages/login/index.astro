@@ -143,7 +143,9 @@ const redirectUrl = "https://akashkm0889-debug.github.io/-cma-cat-study-hub/";
 
         if (error) throw error;
 
-        window.location.href = "https://akashkm0889-debug.github.io/-cma-cat-study-hub/dashboard/";
+        window.location.replace(
+  "https://akashkm0889-debug.github.io/-cma-cat-study-hub/dashboard/"
+);
       } catch (error) {
         message.textContent = error instanceof Error
           ? error.message
