@@ -1,33 +1,42 @@
+
 ---
+const basePath = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/`;
+
 const links = [
-  { href: `${import.meta.env.BASE_URL}materials/`, label: "Study Materials" },
-  { href: `${import.meta.env.BASE_URL}practice/`, label: "MCQ Practice" },
-  { href: `${import.meta.env.BASE_URL}mock-tests/`, label: "Mock Tests" },
-  { href: `${import.meta.env.BASE_URL}leaderboard/`, label: "Leaderboard" }
+  { href: `${basePath}materials/`, label: "Study Materials" },
+  { href: `${basePath}practice/`, label: "MCQ Practice" },
+  { href: `${basePath}mock-tests/`, label: "Mock Tests" },
+  { href: `${basePath}leaderboard/`, label: "Leaderboard" }
 ];
 ---
+
 <header class="site-header">
   <div class="container nav-wrap">
-    <a class="brand" href={`${import.meta.env.BASE_URL}`} aria-label="CMA-CAT Study Hub home">
+    <a class="brand" href={basePath} aria-label="CMA-CAT Study Hub home">
       <span class="brand-mark">C<span>+</span></span>
       <span class="brand-name">CMA-CAT <small>STUDY HUB</small></span>
     </a>
+
     <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">
       <span></span><span></span><span></span>
     </button>
+
     <nav class="main-nav" aria-label="Main navigation">
       {links.map((link) => <a href={link.href}>{link.label}</a>)}
     </nav>
+
     <div class="nav-actions">
-      <a class="login-link" href={`${import.meta.env.BASE_URL}login/`}>Log in</a>
-      <a class="button button-small" href={`${import.meta.env.BASE_URL}register/`}>Join free <span>↗</span></a>
+      <a class="login-link" href={`${basePath}login/`}>Log in</a>
+      <a class="button button-small" href={`${basePath}register/`}>Join free <span>↗</span></a>
     </div>
   </div>
 </header>
+
 <script>
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector(".main-nav");
   const actions = document.querySelector(".nav-actions");
+
   toggle?.addEventListener("click", () => {
     const isOpen = toggle.getAttribute("aria-expanded") === "true";
     toggle.setAttribute("aria-expanded", String(!isOpen));
