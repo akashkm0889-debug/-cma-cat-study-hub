@@ -241,7 +241,8 @@ export default function MCQPractice() {
       if (sessionError) throw sessionError;
 
       setSessionId(session.id);
-      setQuestions(finalQuestions);
+      const preparedQuestions = finalQuestions.map(prepareQuestion);
+setQuestions(preparedQuestions);
       setCurrentIndex(0);
       setSelectedAnswer("");
       setCorrectCount(0);
@@ -345,14 +346,8 @@ export default function MCQPractice() {
     );
   }
 
-  const optionEntries: [string, string][] = currentQuestion
-    ? [
-        ["A", currentQuestion.option_a],
-        ["B", currentQuestion.option_b],
-        ["C", currentQuestion.option_c],
-        ["D", currentQuestion.option_d],
-      ]
-    : [];
+  const optionEntries: DisplayOption[] =
+  currentQuestion?.displayOptions || [];
 
   return (
     <section className="mcq-app">
@@ -741,9 +736,10 @@ export default function MCQPractice() {
 
           <div className="mcq-question">{currentQuestion.question}</div>
 
-          {optionEntries.map(([letter, value]) => {
-            const chosen = selectedAnswer === letter;
-            const correctOption = currentQuestion.correct_answer === letter;
+          {optionEntries.map((option) => {
+            const chosen = selectedAnswer === option.originalAnswer;
+const correctOption =
+  currentQuestion.correct_answer === option.originalAnswer;
 
             let optionClass = "mcq-option";
 
@@ -758,10 +754,10 @@ export default function MCQPractice() {
                 key={letter}
                 className={optionClass}
                 disabled={answered || saving}
-                onClick={() => chooseAnswer(letter)}
+                onClick={() => chooseAnswer(option.originalAnswer)}
               >
-                <span className="letter">{letter}</span>
-                <span>{value}</span>
+                <span className="letter">{option.label}</span>
+                <span>{option.text}</span>
               </button>
             );
           })}
