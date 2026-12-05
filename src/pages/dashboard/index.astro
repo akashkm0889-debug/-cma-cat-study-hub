@@ -104,11 +104,19 @@ import Footer from "../../components/Footer.astro";
             <p>Practise CMA-CAT questions.</p>
           </a>
 
-          <a href={`${import.meta.env.BASE_URL}mock-tests/`} class="dashboard-item">
-            <span class="item-icon">📝</span>
-            <h3>Mock Tests</h3>
-            <p>Prepare with mock examinations.</p>
+
+          <a href={`${import.meta.env.BASE_URL}/performance/`} class="dashboard-item">
+            <span class="item-icon">📊</span>
+            <h3>My Performance</h3>
+            <p>Track your practice scores and progress.</p>
           </a>
+
+          <a href={`${import.meta.env.BASE_URL}/bookmarks/`} class="dashboard-item">
+            <span class="item-icon">⭐</span>
+            <h3>My Bookmarks</h3>
+            <p>View and revise your saved MCQ questions.</p>
+          </a>
+
 
           <a href={`${import.meta.env.BASE_URL}leaderboard/`} class="dashboard-item">
             <span class="item-icon">🏆</span>
