@@ -1,0 +1,27 @@
+
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BookmarkedQuestions from "../../components/BookmarkedQuestions";
+---
+
+<BaseLayout title="My Bookmarked Questions | CMA-CAT Study Hub">
+  <main class="bookmarks-page">
+    <BookmarkedQuestions client:load />
+  </main>
+</BaseLayout>
+
+<style>
+  .bookmarks-page {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 600px) {
+    .bookmarks-page {
+      padding: 20px 14px 40px;
+    }
+  }
+</style>
