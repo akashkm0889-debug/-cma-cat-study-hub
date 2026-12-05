@@ -28,12 +28,19 @@ type Question = {
   section: string | null;
 };
 
+type AnswerReview = {
+  questionId: number;
+  selectedAnswer: string;
+};
+
 const shuffle = <T,>(items: T[]): T[] => {
   const result = [...items];
+
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
+
   return result;
 };
 
@@ -50,6 +57,7 @@ export default function MCQPractice() {
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
   const [sessionId, setSessionId] = useState("");
+  const [answerReview, setAnswerReview] = useState<AnswerReview[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -59,12 +67,16 @@ export default function MCQPractice() {
 
   const currentQuestion = questions[currentIndex];
   const answered = selectedAnswer !== "";
+
   const isCorrect =
     answered && selectedAnswer === currentQuestion?.correct_answer;
 
   const progress = useMemo(() => {
     if (!questions.length) return 0;
-    return Math.round(((currentIndex + (answered ? 1 : 0)) / questions.length) * 100);
+
+    return Math.round(
+      ((currentIndex + (answered ? 1 : 0)) / questions.length) * 100
+    );
   }, [currentIndex, answered, questions.length]);
 
   useEffect(() => {
@@ -152,6 +164,7 @@ export default function MCQPractice() {
       allQuestions = allQuestions.concat(page);
 
       if (page.length < pageSize) break;
+
       from += pageSize;
     }
 
@@ -177,6 +190,7 @@ export default function MCQPractice() {
       }
 
       const selectedQuestions = shuffle(availableQuestions);
+
       const finalQuestions =
         questionCount === "all"
           ? selectedQuestions
@@ -201,6 +215,7 @@ export default function MCQPractice() {
       setCurrentIndex(0);
       setSelectedAnswer("");
       setCorrectCount(0);
+      setAnswerReview([]);
       setFinished(false);
     } catch (err: any) {
       setError(err.message || "Unable to start practice.");
@@ -234,7 +249,19 @@ export default function MCQPractice() {
     }
 
     setSelectedAnswer(option);
-    if (correct) setCorrectCount((previous) => previous + 1);
+
+    setAnswerReview((previous) => [
+      ...previous,
+      {
+        questionId: currentQuestion.id,
+        selectedAnswer: option,
+      },
+    ]);
+
+    if (correct) {
+      setCorrectCount((previous) => previous + 1);
+    }
+
     setSaving(false);
   }
 
@@ -273,6 +300,7 @@ export default function MCQPractice() {
     setCurrentIndex(0);
     setSelectedAnswer("");
     setCorrectCount(0);
+    setAnswerReview([]);
     setSessionId("");
     setFinished(false);
     setError("");
@@ -287,7 +315,7 @@ export default function MCQPractice() {
     );
   }
 
-  const optionEntries = currentQuestion
+  const optionEntries: [string, string][] = currentQuestion
     ? [
         ["A", currentQuestion.option_a],
         ["B", currentQuestion.option_b],
@@ -498,12 +526,88 @@ export default function MCQPractice() {
           border-radius: 50%; animation: mcqspin .8s linear infinite;
         }
         @keyframes mcqspin { to { transform: rotate(360deg); } }
+
+        .mcq-review {
+          margin-top: 28px;
+          border-top: 1px solid #e5eaf2;
+          padding-top: 22px;
+        }
+        .mcq-review > h3 {
+          margin: 0 0 7px;
+          font-size: 21px;
+        }
+        .mcq-review-card {
+          border: 1px solid #e1e7f0;
+          border-radius: 14px;
+          padding: 16px;
+          margin: 14px 0;
+          background: #fff;
+        }
+        .mcq-review-number {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+          font-weight: 800;
+          color: #34415a;
+        }
+        .mcq-review-correct {
+          color: #16834c;
+          background: #edfff5;
+          padding: 5px 10px;
+          border-radius: 20px;
+          font-size: 12px;
+        }
+        .mcq-review-wrong {
+          color: #bd3434;
+          background: #fff1f1;
+          padding: 5px 10px;
+          border-radius: 20px;
+          font-size: 12px;
+        }
+        .mcq-review-question {
+          font-weight: 650;
+          line-height: 1.6;
+          white-space: pre-wrap;
+          margin: 13px 0;
+        }
+        .mcq-review-answer {
+          font-size: 14px;
+          line-height: 1.6;
+          margin: 6px 0;
+        }
+        .mcq-review-options {
+          background: #f7f9fc;
+          border-radius: 10px;
+          padding: 10px 13px;
+          margin-top: 12px;
+        }
+        .mcq-review-options p {
+          margin: 7px 0;
+          line-height: 1.5;
+          font-size: 14px;
+        }
+        .mcq-review-explanation {
+          background: #fff7e8;
+          border-left: 4px solid #e69a26;
+          border-radius: 8px;
+          padding: 12px;
+          margin-top: 12px;
+          line-height: 1.6;
+          font-size: 14px;
+        }
+        .mcq-review-explanation p {
+          margin: 6px 0 0;
+          white-space: pre-wrap;
+        }
         @media(max-width:520px) {
           .mcq-app { padding: 15px 10px 85px; }
           .mcq-hero { padding: 21px 18px; }
           .mcq-hero h2 { font-size: 24px; }
           .mcq-panel { padding: 16px; }
           .mcq-question { font-size: 17px; }
+          .mcq-review-card { padding: 13px; }
         }
       `}</style>
 
@@ -586,9 +690,12 @@ export default function MCQPractice() {
       {questions.length > 0 && !finished && currentQuestion && (
         <div className="mcq-panel">
           <div className="mcq-progress-head">
-            <span>Question {currentIndex + 1} of {questions.length}</span>
+            <span>
+              Question {currentIndex + 1} of {questions.length}
+            </span>
             <span>{progress}% completed</span>
           </div>
+
           <div className="mcq-progress">
             <div style={{ width: `${progress}%` }} />
           </div>
@@ -596,7 +703,9 @@ export default function MCQPractice() {
           <div className="mcq-question-meta">
             <span className="mcq-tag">Practice Mode</span>
             <span className="mcq-tag">
-              {chapters.find((chapter) => chapter.id === currentQuestion.chapter_id)?.name || "CMA-CAT"}
+              {chapters.find(
+                (chapter) => chapter.id === currentQuestion.chapter_id
+              )?.name || "CMA-CAT"}
             </span>
           </div>
 
@@ -607,87 +716,6 @@ export default function MCQPractice() {
             const correctOption = currentQuestion.correct_answer === letter;
 
             let optionClass = "mcq-option";
+
             if (answered && correctOption) optionClass += " correct";
-            else if (answered && chosen && !correctOption) optionClass += " wrong";
-
-            return (
-              <button
-                type="button"
-                key={letter}
-                className={optionClass}
-                disabled={answered || saving}
-                onClick={() => chooseAnswer(letter)}
-              >
-                <span className="letter">{letter}</span>
-                <span>{value}</span>
-              </button>
-            );
-          })}
-
-          {answered && (
-            <>
-              <div className={`mcq-feedback ${isCorrect ? "good" : "bad"}`}>
-                <strong>
-                  {isCorrect ? "Correct answer!" : "Not quite. Keep learning!"}
-                </strong>
-                {isCorrect
-                  ? "Well done. You selected the right option."
-                  : `Correct answer: ${currentQuestion.correct_answer}`}
-                {currentQuestion.explanation && (
-                  <p>
-                    <strong>Explanation</strong>
-                    {currentQuestion.explanation}
-                  </p>
-                )}
-              </div>
-
-              <button
-                type="button"
-                className="mcq-primary mcq-next"
-                onClick={nextQuestion}
-              >
-                {currentIndex === questions.length - 1
-                  ? "Finish Practice"
-                  : "Next Question"}
-              </button>
-            </>
-          )}
-
-          {error && <div className="mcq-error">{error}</div>}
-        </div>
-      )}
-
-      {finished && (
-        <div className="mcq-panel">
-          <h3>Practice completed!</h3>
-          <p className="mcq-muted">
-            Great effort. Here is your performance for this session.
-          </p>
-
-          <div className="mcq-stats">
-            <div className="mcq-stat">
-              <strong>{questions.length}</strong>
-              <span>Attempted</span>
-            </div>
-            <div className="mcq-stat">
-              <strong>{correctCount}</strong>
-              <span>Correct</span>
-            </div>
-            <div className="mcq-stat">
-              <strong>
-                {questions.length
-                  ? Math.round((correctCount / questions.length) * 100)
-                  : 0}%
-              </strong>
-              <span>Accuracy</span>
-            </div>
-          </div>
-
-          <button type="button" className="mcq-primary" onClick={resetPractice}>
-            Start Another Practice
-          </button>
-        </div>
-      )}
-    </section>
-  );
-}
+            else if (answered && chosen && !correctOption) {
