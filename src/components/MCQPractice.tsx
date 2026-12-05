@@ -28,6 +28,16 @@ type Question = {
   section: string | null;
 };
 
+type DisplayOption = {
+  label: "A" | "B" | "C" | "D";
+  originalAnswer: "A" | "B" | "C" | "D";
+  text: string;
+};
+
+type PracticeQuestion = Question & {
+  displayOptions: DisplayOption[];
+};
+
 type AnswerReview = {
   questionId: number;
   selectedAnswer: string;
@@ -44,6 +54,26 @@ const shuffle = <T,>(items: T[]): T[] => {
   return result;
 };
 
+  function prepareQuestion(question: Question): PracticeQuestion {
+  const shuffled = shuffle([
+    { originalAnswer: "A" as const, text: question.option_a },
+    { originalAnswer: "B" as const, text: question.option_b },
+    { originalAnswer: "C" as const, text: question.option_c },
+    { originalAnswer: "D" as const, text: question.option_d },
+  ]);
+
+  const labels = ["A", "B", "C", "D"] as const;
+
+  return {
+    ...question,
+    displayOptions: shuffled.map((option, index) => ({
+      label: labels[index],
+      originalAnswer: option.originalAnswer,
+      text: option.text,
+    })),
+  };
+  }
+
 export default function MCQPractice() {
   const [userId, setUserId] = useState("");
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -52,7 +82,7 @@ export default function MCQPractice() {
   const [chapterId, setChapterId] = useState("all");
   const [questionCount, setQuestionCount] = useState("10");
 
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [correctCount, setCorrectCount] = useState(0);
