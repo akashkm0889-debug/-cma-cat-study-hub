@@ -41,6 +41,7 @@ type PracticeQuestion = Question & {
 type AnswerReview = {
   questionId: number;
   selectedAnswer: string;
+  displayedAnswer: string;
 };
 
 const shuffle = <T,>(items: T[]): T[] => {
@@ -54,7 +55,7 @@ const shuffle = <T,>(items: T[]): T[] => {
   return result;
 };
 
-  function prepareQuestion(question: Question): PracticeQuestion {
+function prepareQuestion(question: Question): PracticeQuestion {
   const shuffled = shuffle([
     { originalAnswer: "A" as const, text: question.option_a },
     { originalAnswer: "B" as const, text: question.option_b },
@@ -72,7 +73,7 @@ const shuffle = <T,>(items: T[]): T[] => {
       text: option.text,
     })),
   };
-  }
+}
 
 export default function MCQPractice() {
   const [userId, setUserId] = useState("");
@@ -241,8 +242,10 @@ export default function MCQPractice() {
       if (sessionError) throw sessionError;
 
       setSessionId(session.id);
+
       const preparedQuestions = finalQuestions.map(prepareQuestion);
-setQuestions(preparedQuestions);
+
+      setQuestions(preparedQuestions);
       setCurrentIndex(0);
       setSelectedAnswer("");
       setCorrectCount(0);
@@ -281,11 +284,16 @@ setQuestions(preparedQuestions);
 
     setSelectedAnswer(option);
 
+    const selectedDisplayOption = currentQuestion.displayOptions.find(
+      (item) => item.originalAnswer === option
+    );
+
     setAnswerReview((previous) => [
       ...previous,
       {
         questionId: currentQuestion.id,
         selectedAnswer: option,
+        displayedAnswer: selectedDisplayOption?.label || option,
       },
     ]);
 
@@ -347,7 +355,7 @@ setQuestions(preparedQuestions);
   }
 
   const optionEntries: DisplayOption[] =
-  currentQuestion?.displayOptions || [];
+    currentQuestion?.displayOptions || [];
 
   return (
     <section className="mcq-app">
@@ -738,20 +746,22 @@ setQuestions(preparedQuestions);
 
           {optionEntries.map((option) => {
             const chosen = selectedAnswer === option.originalAnswer;
-const correctOption =
-  currentQuestion.correct_answer === option.originalAnswer;
+
+            const correctOption =
+              currentQuestion.correct_answer === option.originalAnswer;
 
             let optionClass = "mcq-option";
 
-            if (answered && correctOption) optionClass += " correct";
-            else if (answered && chosen && !correctOption) {
+            if (answered && correctOption) {
+              optionClass += " correct";
+            } else if (answered && chosen && !correctOption) {
               optionClass += " wrong";
             }
 
             return (
               <button
                 type="button"
-                key={letter}
+                key={option.label}
                 className={optionClass}
                 disabled={answered || saving}
                 onClick={() => chooseAnswer(option.originalAnswer)}
@@ -773,7 +783,13 @@ const correctOption =
 
                 {isCorrect
                   ? "Well done. You selected the right option."
-                  : `Correct answer: ${currentQuestion.correct_answer}`}
+                  : `Correct answer: ${
+                      currentQuestion.displayOptions.find(
+                        (option) =>
+                          option.originalAnswer ===
+                          currentQuestion.correct_answer
+                      )?.label || currentQuestion.correct_answer
+                    }`}
 
                 {currentQuestion.explanation && (
                   <p>
@@ -839,14 +855,15 @@ const correctOption =
               );
 
               const chosen = review?.selectedAnswer || "";
-              const correct = chosen === question.correct_answer;
 
-              const options: [string, string][] = [
-                ["A", question.option_a],
-                ["B", question.option_b],
-                ["C", question.option_c],
-                ["D", question.option_d],
-              ];
+              const isQuestionCorrect =
+                chosen !== "" && chosen === question.correct_answer;
+
+              const correctDisplayOption = question.displayOptions.find(
+                (option) => option.originalAnswer === question.correct_answer
+              );
+
+              const options: DisplayOption[] = question.displayOptions;
 
               return (
                 <div className="mcq-review-card" key={question.id}>
@@ -855,12 +872,12 @@ const correctOption =
 
                     <span
                       className={
-                        correct
+                        isQuestionCorrect
                           ? "mcq-review-correct"
                           : "mcq-review-wrong"
                       }
                     >
-                      {correct ? "Correct" : "Incorrect"}
+                      {isQuestionCorrect ? "Correct" : "Incorrect"}
                     </span>
                   </div>
 
@@ -870,25 +887,25 @@ const correctOption =
 
                   <p className="mcq-review-answer">
                     <strong>Your answer:</strong>{" "}
-                    {chosen || "Not recorded"}
+                    {review?.displayedAnswer || "Not recorded"}
                   </p>
 
                   <p className="mcq-review-answer">
                     <strong>Correct answer:</strong>{" "}
-                    {question.correct_answer}
+                    {correctDisplayOption?.label || question.correct_answer}
                   </p>
 
                   <div className="mcq-review-options">
-                    {options.map(([letter, value]) => (
-                      <p key={letter}>
-                        <strong>{letter}:</strong> {value}
+                    {options.map((option) => (
+                      <p key={option.label}>
+                        <strong>{option.label}:</strong> {option.text}
 
-                        {letter === question.correct_answer && (
+                        {option.originalAnswer === question.correct_answer && (
                           <span> ✓ Correct answer</span>
                         )}
 
-                        {letter === chosen &&
-                          letter !== question.correct_answer && (
+                        {option.originalAnswer === chosen &&
+                          option.originalAnswer !== question.correct_answer && (
                             <span> ← Your answer</span>
                           )}
                       </p>
@@ -917,5 +934,4 @@ const correctOption =
       )}
     </section>
   );
-  }
-  
+}
