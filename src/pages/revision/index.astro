@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import IncorrectRevision from "../../components/IncorrectRevision";
+---
+
+<BaseLayout
+  title="Incorrect Questions Revision | CMA-CAT Study Hub"
+  description="Review incorrect CMA-CAT practice questions, correct answers and explanations."
+>
+  <Header />
+
+  <main>
+    <IncorrectRevision client:load />
+  </main>
+
+  <Footer />
+</BaseLayout>
