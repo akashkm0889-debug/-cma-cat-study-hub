@@ -102,7 +102,8 @@ export default function MCQPractice() {
   const [customQuestionSeconds, setCustomQuestionSeconds] =
     useState("60");
 
-  const [remainingSeconds, setRemainingSeconds] = useState(0);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+const [bookmarkBusy, setBookmarkBusy] = useState(false);
 
   const [questions, setQuestions] = useState<PracticeQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -199,7 +200,70 @@ export default function MCQPractice() {
 
     loadChapters();
   }, [subjectId]);
+ 
+// Check whether the current question is bookmarked.
+useEffect(() => {
+  async function checkBookmark() {
+    if (!userId || !currentQuestion?.id) {
+      setIsBookmarked(false);
+      return;
+    }
 
+    const { data, error } = await supabase
+      .from("mcq_student_bookmarks")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("question_id", currentQuestion.id)
+      .maybeSingle();
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    setIsBookmarked(!!data);
+  }
+
+  checkBookmark();
+}, [userId, currentQuestion?.id]);
+
+// Add or remove the current question bookmark.
+async function toggleBookmark() {
+  if (!userId || !currentQuestion || bookmarkBusy) return;
+
+  setBookmarkBusy(true);
+  setError("");
+
+  if (isBookmarked) {
+    const { error } = await supabase
+      .from("mcq_student_bookmarks")
+      .delete()
+      .eq("user_id", userId)
+      .eq("question_id", currentQuestion.id);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setIsBookmarked(false);
+    }
+  } else {
+    const { error } = await supabase
+      .from("mcq_student_bookmarks")
+      .insert({
+        user_id: userId,
+        question_id: currentQuestion.id,
+      });
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setIsBookmarked(true);
+    }
+  }
+
+  setBookmarkBusy(false);
+}
+    
   // Run the selected countdown.
   useEffect(() => {
     if (
@@ -1092,7 +1156,29 @@ export default function MCQPractice() {
               )?.name || "CMA-CAT"}
             </span>
           </div>
+<button
+  type="button"
+  onClick={toggleBookmark}
+  disabled={bookmarkBusy}
+  style={{
+    border: "1px solid #d8dfeb",
+    borderRadius: "10px",
+    padding: "10px 15px",
+    background: isBookmarked ? "#fff7df" : "#ffffff",
+    color: isBookmarked ? "#a66a00" : "#34415a",
+    fontWeight: 700,
+    cursor: bookmarkBusy ? "wait" : "pointer",
+    marginBottom: "12px",
+  }}
+>
+  {bookmarkBusy
+    ? "Saving..."
+    : isBookmarked
+      ? "★ Bookmarked"
+      : "☆ Bookmark Question"}
+</button>
 
+          
           <div className="mcq-question">{currentQuestion.question}</div>
 
           {optionEntries.map((option) => {
