@@ -719,3 +719,177 @@ export default function MCQPractice() {
 
             if (answered && correctOption) optionClass += " correct";
             else if (answered && chosen && !correctOption) {
+              optionClass += " wrong";
+            }
+
+            return (
+              <button
+                type="button"
+                key={letter}
+                className={optionClass}
+                disabled={answered || saving}
+                onClick={() => chooseAnswer(letter)}
+              >
+                <span className="letter">{letter}</span>
+                <span>{value}</span>
+              </button>
+            );
+          })}
+
+          {answered && (
+            <>
+              <div className={`mcq-feedback ${isCorrect ? "good" : "bad"}`}>
+                <strong>
+                  {isCorrect
+                    ? "Correct answer!"
+                    : "Not quite. Keep learning!"}
+                </strong>
+
+                {isCorrect
+                  ? "Well done. You selected the right option."
+                  : `Correct answer: ${currentQuestion.correct_answer}`}
+
+                {currentQuestion.explanation && (
+                  <p>
+                    <strong>Explanation</strong>
+                    {currentQuestion.explanation}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="mcq-primary mcq-next"
+                onClick={nextQuestion}
+              >
+                {currentIndex === questions.length - 1
+                  ? "Finish Practice"
+                  : "Next Question"}
+              </button>
+            </>
+          )}
+
+          {error && <div className="mcq-error">{error}</div>}
+        </div>
+      )}
+
+      {finished && (
+        <div className="mcq-panel">
+          <h3>Practice completed!</h3>
+          <p className="mcq-muted">
+            Great effort. Here is your performance for this session.
+          </p>
+
+          <div className="mcq-stats">
+            <div className="mcq-stat">
+              <strong>{questions.length}</strong>
+              <span>Attempted</span>
+            </div>
+
+            <div className="mcq-stat">
+              <strong>{correctCount}</strong>
+              <span>Correct</span>
+            </div>
+
+            <div className="mcq-stat">
+              <strong>
+                {questions.length
+                  ? Math.round((correctCount / questions.length) * 100)
+                  : 0}%
+              </strong>
+              <span>Accuracy</span>
+            </div>
+          </div>
+
+          <div className="mcq-review">
+            <h3>Review All Answers</h3>
+            <p className="mcq-muted">
+              Review your responses, correct answers and explanations.
+            </p>
+
+            {questions.map((question, index) => {
+              const review = answerReview.find(
+                (item) => item.questionId === question.id
+              );
+
+              const chosen = review?.selectedAnswer || "";
+              const correct = chosen === question.correct_answer;
+
+              const options: [string, string][] = [
+                ["A", question.option_a],
+                ["B", question.option_b],
+                ["C", question.option_c],
+                ["D", question.option_d],
+              ];
+
+              return (
+                <div className="mcq-review-card" key={question.id}>
+                  <div className="mcq-review-number">
+                    <span>Question {index + 1}</span>
+
+                    <span
+                      className={
+                        correct
+                          ? "mcq-review-correct"
+                          : "mcq-review-wrong"
+                      }
+                    >
+                      {correct ? "Correct" : "Incorrect"}
+                    </span>
+                  </div>
+
+                  <p className="mcq-review-question">
+                    {question.question}
+                  </p>
+
+                  <p className="mcq-review-answer">
+                    <strong>Your answer:</strong>{" "}
+                    {chosen || "Not recorded"}
+                  </p>
+
+                  <p className="mcq-review-answer">
+                    <strong>Correct answer:</strong>{" "}
+                    {question.correct_answer}
+                  </p>
+
+                  <div className="mcq-review-options">
+                    {options.map(([letter, value]) => (
+                      <p key={letter}>
+                        <strong>{letter}:</strong> {value}
+
+                        {letter === question.correct_answer && (
+                          <span> ✓ Correct answer</span>
+                        )}
+
+                        {letter === chosen &&
+                          letter !== question.correct_answer && (
+                            <span> ← Your answer</span>
+                          )}
+                      </p>
+                    ))}
+                  </div>
+
+                  {question.explanation && (
+                    <div className="mcq-review-explanation">
+                      <strong>Explanation</strong>
+                      <p>{question.explanation}</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="mcq-primary"
+            onClick={resetPractice}
+          >
+            Start Another Practice
+          </button>
+        </div>
+      )}
+    </section>
+  );
+  }
+  
