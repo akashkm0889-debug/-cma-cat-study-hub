@@ -102,8 +102,6 @@ export default function MCQPractice() {
   const [customQuestionSeconds, setCustomQuestionSeconds] =
     useState("60");
 const [remainingSeconds, setRemainingSeconds] = useState(0);
-const [totalSeconds, setTotalSeconds] = useState(0);
-const [questionSeconds, setQuestionSeconds] = useState(60);
   const [isBookmarked, setIsBookmarked] = useState(false);
 const [bookmarkBusy, setBookmarkBusy] = useState(false);
 
