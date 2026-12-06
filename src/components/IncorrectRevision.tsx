@@ -54,126 +54,69 @@ export default function IncorrectRevision() {
     loadRevisionData();
   }, []);
 
-  async function loadRevisionData() {
-    setLoading(true);
-    setError("");
+  
+async function loadRevisionData() {
+  setLoading(true);
+  setError("");
 
-    try {
-      const { data: authData, error: authError } =
-        await supabase.auth.getUser();
+  try {
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
 
-      if (authError) throw authError;
+    if (authError) throw authError;
 
-      const user = authData.user;
+    if (!authData.user) {
+      setError("Please log in to view your incorrect questions.");
+      return;
+    }
 
-      if (!user) {
-        setError("Please log in to view your incorrect questions.");
-        setLoading(false);
-        return;
-      }
-
-      const [subjectResult, chapterResult, answerResult] =
-        await Promise.all([
-          supabase.from("mcq_subjects").select("id, name"),
-          supabase.from("mcq_chapters").select("id, subject_id, name"),
-          supabase
-            .from("mcq_student_answers")
-            .select(
-              "id, session_id, question_id, selected_answer, answered_at"
-            )
-            .eq("user_id", user.id)
-            .eq("is_correct", false)
-            .order("answered_at", { ascending: false }),
-        ]);
-
-      if (subjectResult.error) throw subjectResult.error;
-      if (chapterResult.error) throw chapterResult.error;
-      if (answerResult.error) throw answerResult.error;
-
-      const subjectList = (subjectResult.data || []) as Subject[];
-      const chapterList = (chapterResult.data || []) as Chapter[];
-      const wrongAnswers = answerResult.data || [];
-
-      setSubjects(subjectList);
-      setChapters(chapterList);
-
-      if (wrongAnswers.length === 0) {
-        setItems([]);
-        setLoading(false);
-        return;
-      }
-
-      // Keep the latest incorrect attempt for each question.
-      const latestWrong = new Map<number, (typeof wrongAnswers)[number]>();
-
-      wrongAnswers.forEach((answer) => {
-        if (!latestWrong.has(answer.question_id)) {
-          latestWrong.set(answer.question_id, answer);
-        }
-      });
-
-      const uniqueAnswers = Array.from(latestWrong.values());
-      const questionIds = uniqueAnswers.map((answer) => answer.question_id);
-      const sessionIds = [
-        ...new Set(uniqueAnswers.map((answer) => answer.session_id)),
-      ];
-
-      const [questionResult, sessionResult] = await Promise.all([
-        supabase
-          .from("mcq_questions")
-          .select(
-            "id, chapter_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation"
-          )
-          .in("id", questionIds),
-        supabase
-          .from("mcq_practice_sessions")
-          .select("id, subject_id, chapter_id")
-          .in("id", sessionIds),
+    const [subjectResult, chapterResult, revisionResult] =
+      await Promise.all([
+        supabase.from("mcq_subjects").select("id, name"),
+        supabase.from("mcq_chapters").select("id, subject_id, name"),
+        supabase.rpc("get_incorrect_revision_questions"),
       ]);
 
-      if (questionResult.error) throw questionResult.error;
-      if (sessionResult.error) throw sessionResult.error;
+    if (subjectResult.error) throw subjectResult.error;
+    if (chapterResult.error) throw chapterResult.error;
+    if (revisionResult.error) throw revisionResult.error;
 
-      const questionMap = new Map<number, Question>(
-        ((questionResult.data || []) as Question[]).map((q) => [q.id, q])
-      );
+    setSubjects((subjectResult.data || []) as Subject[]);
+    setChapters((chapterResult.data || []) as Chapter[]);
 
-      const sessionMap = new Map(
-        (sessionResult.data || []).map((session) => [
-          session.id,
-          session,
-        ])
-      );
+    const revisionItems: RevisionItem[] = (
+      revisionResult.data || []
+    ).map((row: any) => ({
+      question: {
+        id: row.id,
+        chapter_id: row.chapter_id,
+        question: row.question,
+        option_a: row.option_a,
+        option_b: row.option_b,
+        option_c: row.option_c,
+        option_d: row.option_d,
+        correct_answer: row.correct_answer,
+        explanation: row.explanation,
+      },
+      selectedAnswer: row.selected_answer,
+      answeredAt: row.answered_at,
+      subjectId: row.subject_id,
+      chapterId: row.chapter_id,
+    }));
 
-      const revisionItems: RevisionItem[] = uniqueAnswers
-        .map((answer) => {
-          const question = questionMap.get(answer.question_id);
-          const session = sessionMap.get(answer.session_id);
-
-          if (!question) return null;
-
-          return {
-            question,
-            selectedAnswer: answer.selected_answer,
-            answeredAt: answer.answered_at,
-            subjectId: session?.subject_id || null,
-            chapterId: question.chapter_id || session?.chapter_id || null,
-          };
-        })
-        .filter((item): item is RevisionItem => item !== null);
-
-      setItems(revisionItems);
-    } catch (err) {
-      console.error("Revision loading error:", err);
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load incorrect questions. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
+    setItems(revisionItems);
+  } catch (err) {
+    console.error("Revision loading error:", err);
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to load incorrect questions. Please try again."
+    );
+  } finally {
+    setLoading(false);
   }
+}
+
 
   const availableChapters = useMemo(() => {
     return chapters.filter(
