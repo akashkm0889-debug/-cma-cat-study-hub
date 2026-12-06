@@ -92,44 +92,42 @@ import Footer from "../../components/Footer.astro";
         <h2>Quick Access</h2>
 
         <div class="dashboard-grid">
-          <a href={`${import.meta.env.BASE_URL}materials/`} class="dashboard-item">
-            <span class="item-icon">📚</span>
-            <h3>Study Materials</h3>
-            <p>Explore your study resources.</p>
-          </a>
+  <a href={`${import.meta.env.BASE_URL}materials/`} class="dashboard-item">
+    <span class="item-icon">📚</span>
+    <h3>Study Materials</h3>
+    <p>Explore your study resources.</p>
+  </a>
 
-          <a href={`${import.meta.env.BASE_URL}practice/`} class="dashboard-item">
-            <span class="item-icon">✍️</span>
-            <h3>MCQ Practice</h3>
-            <p>Practise CMA-CAT questions.</p>
-          </a>
+  <a href={`${import.meta.env.BASE_URL}practice/`} class="dashboard-item">
+    <span class="item-icon">✍️</span>
+    <h3>MCQ Practice</h3>
+    <p>Practise CMA-CAT questions.</p>
+  </a>
 
+  <a href={`${import.meta.env.BASE_URL}performance/`} class="dashboard-item">
+    <span class="item-icon">📊</span>
+    <h3>My Performance</h3>
+    <p>Track your practice scores and progress.</p>
+  </a>
 
-          <a href={`${import.meta.env.BASE_URL}/performance/`} class="dashboard-item">
-            <span class="item-icon">📊</span>
-            <h3>My Performance</h3>
-            <p>Track your practice scores and progress.</p>
-          </a>
+  <a href={`${import.meta.env.BASE_URL}revision/`} class="dashboard-item">
+    <span class="item-icon">🔄</span>
+    <h3>Retry Incorrect Questions</h3>
+    <p>Practise questions you answered incorrectly.</p>
+  </a>
 
-          <a href={`${import.meta.env.BASE_URL}/bookmarks/`} class="dashboard-item">
-            <span class="item-icon">⭐</span>
-            <h3>My Bookmarks</h3>
-            <p>View and revise your saved MCQ questions.</p>
-          </a>
+  <a href={`${import.meta.env.BASE_URL}bookmarks/`} class="dashboard-item">
+    <span class="item-icon">⭐</span>
+    <h3>My Bookmarks</h3>
+    <p>View and revise your saved MCQ questions.</p>
+  </a>
 
-
-          <a href={`${import.meta.env.BASE_URL}leaderboard/`} class="dashboard-item">
-            <span class="item-icon">🏆</span>
-            <h3>Leaderboard</h3>
-            <p>Explore student rankings.</p>
-          </a>
-
-          <a href={`${import.meta.env.BASE_URL}/performance/`} class="dashboard-item">
-            <span class="item-icon">📊</span>
-            <h3>My Performance</h3>
-            <p>Track your practice scores and progress.</p>
-          </a>
-        </div>
+  <a href={`${import.meta.env.BASE_URL}leaderboard/`} class="dashboard-item">
+    <span class="item-icon">🏆</span>
+    <h3>Leaderboard</h3>
+    <p>Explore student rankings.</p>
+  </a>
+</div>
       </section>
 
       <div class="account-actions">
