@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
@@ -10,16 +9,11 @@ type Question = {
   option_b: string;
   option_c: string;
   option_d: string;
-  correct_answer?: string;
-  explanation?: string | null;
-};
-
-type WrongAnswer = {
-  question_id: number;
-  session_id: string;
 };
 
 type RetryQuestion = Question & {
+  correct_answer?: string;
+  explanation?: string | null;
   selectedAnswer?: string;
   checked?: boolean;
 };
@@ -55,38 +49,10 @@ export default function IncorrectRetry() {
         throw new Error("Please log in to retry incorrect questions.");
       }
 
-      const user = authData.user;
-      setUserId(user.id);
-
-      const { data: wrongAnswers, error: answerError } =
-        await supabase
-          .from("mcq_student_answers")
-          .select("question_id, session_id")
-          .eq("user_id", user.id)
-          .eq("is_correct", false);
-
-      if (answerError) throw answerError;
-
-      const uniqueIds = [
-        ...new Set(
-          ((wrongAnswers || []) as WrongAnswer[]).map(
-            (answer) => answer.question_id
-          )
-        ),
-      ];
-
-      if (uniqueIds.length === 0) {
-        setQuestions([]);
-        return;
-      }
+      setUserId(authData.user.id);
 
       const { data: questionData, error: questionError } =
-        await supabase
-          .from("mcq_questions")
-          .select(
-            "id, chapter_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation"
-          )
-          .in("id", uniqueIds);
+        await supabase.rpc("get_incorrect_retry_questions");
 
       if (questionError) throw questionError;
 
@@ -151,38 +117,53 @@ export default function IncorrectRetry() {
   const currentQuestion = questions[currentIndex];
 
   async function submitAnswer() {
-    if (!currentQuestion || !selectedAnswer || !sessionId) return;
+    if (
+      !currentQuestion ||
+      !selectedAnswer ||
+      !sessionId ||
+      currentQuestion.checked ||
+      saving
+    ) {
+      return;
+    }
 
     setSaving(true);
     setError("");
 
-    const isCorrect =
-      selectedAnswer === currentQuestion.correct_answer;
-
     try {
-      const { error: insertError } = await supabase
-        .from("mcq_student_answers")
-        .insert({
-          session_id: sessionId,
-          user_id: userId,
-          question_id: currentQuestion.id,
-          selected_answer: selectedAnswer,
-          is_correct: isCorrect,
-        });
+      const { data, error: submitError } = await supabase.rpc(
+        "submit_retry_answer",
+        {
+          p_session_id: sessionId,
+          p_question_id: currentQuestion.id,
+          p_selected_answer: selectedAnswer,
+        }
+      );
 
-      if (insertError) throw insertError;
+      if (submitError) throw submitError;
+
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result) {
+        throw new Error("No answer result returned.");
+      }
+
+      const isCorrect = result.is_correct === true;
+      const correctAnswer = result.correct_answer as string;
+      const explanation = (result.explanation ?? null) as string | null;
 
       const newScore = score + (isCorrect ? 1 : 0);
       const newAnswered = answered + 1;
 
+      // Record the server-verified result in the UI before finalizing the session.
       setScore(newScore);
       setAnswered(newAnswered);
-
       setQuestions((previous) =>
         previous.map((question, index) =>
           index === currentIndex
             ? {
                 ...question,
+                correct_answer: correctAnswer,
+                explanation,
                 selectedAnswer,
                 checked: true,
               }
@@ -191,16 +172,24 @@ export default function IncorrectRetry() {
       );
 
       if (newAnswered === questions.length) {
-        const { error: updateError } = await supabase
-          .from("mcq_practice_sessions")
-          .update({
-            correct_answers: newScore,
-            completed_at: new Date().toISOString(),
-          })
-          .eq("id", sessionId)
-          .eq("user_id", userId);
+        const { data: finishData, error: finishError } =
+          await supabase.rpc("finish_practice_session", {
+            p_session_id: sessionId,
+          });
 
-        if (updateError) throw updateError;
+        if (finishError) {
+          throw new Error(
+            `Your answer was saved, but the session could not be finalized: ${finishError.message}`
+          );
+        }
+
+        const finishResult = Array.isArray(finishData)
+          ? finishData[0]
+          : finishData;
+
+        if (finishResult && typeof finishResult.correct_answers === "number") {
+          setScore(finishResult.correct_answers);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -286,9 +275,7 @@ export default function IncorrectRetry() {
             <span>
               Question {currentIndex + 1} of {questions.length}
             </span>
-            <span>
-              Correct: {score}
-            </span>
+            <span>Correct: {score}</span>
           </div>
 
           <div className="retry-progress-track">
@@ -309,9 +296,7 @@ export default function IncorrectRetry() {
                 | "option_c"
                 | "option_d";
 
-              const isCorrect =
-                currentQuestion.correct_answer === letter;
-
+              const isCorrect = currentQuestion.correct_answer === letter;
               const isSelected = selectedAnswer === letter;
               const checked = currentQuestion.checked;
 
@@ -369,10 +354,7 @@ export default function IncorrectRetry() {
                 </p>
               </div>
 
-              <button
-                className="retry-main-button"
-                onClick={nextQuestion}
-              >
+              <button className="retry-main-button" onClick={nextQuestion}>
                 {currentIndex + 1 === questions.length
                   ? "View Results"
                   : "Next Question"}
@@ -406,10 +388,7 @@ export default function IncorrectRetry() {
 
           <p>Your new answers have been saved successfully.</p>
 
-          <button
-            className="retry-main-button"
-            onClick={restartRetry}
-          >
+          <button className="retry-main-button" onClick={restartRetry}>
             Retry Again
           </button>
         </section>
@@ -423,9 +402,7 @@ export default function IncorrectRetry() {
           color: #172033;
         }
 
-        .retry-header {
-          margin-bottom: 28px;
-        }
+        .retry-header { margin-bottom: 28px; }
 
         .retry-header > span {
           color: #5268d8;
@@ -439,9 +416,8 @@ export default function IncorrectRetry() {
           margin: 9px 0;
         }
 
-        .retry-header p {
-          color: #64748b;
-        }
+        .retry-header p,
+        .retry-start p { color: #64748b; }
 
         .retry-start,
         .retry-results,
@@ -454,9 +430,7 @@ export default function IncorrectRetry() {
         }
 
         .retry-start,
-        .retry-results {
-          text-align: center;
-        }
+        .retry-results { text-align: center; }
 
         .retry-icon {
           font-size: 42px;
@@ -467,10 +441,6 @@ export default function IncorrectRetry() {
           display: block;
           font-size: 48px;
           color: #4056c7;
-        }
-
-        .retry-start p {
-          color: #64748b;
         }
 
         .retry-start button,
@@ -574,9 +544,7 @@ export default function IncorrectRetry() {
           border-radius: 12px;
         }
 
-        .retry-feedback h3 {
-          margin-top: 0;
-        }
+        .retry-feedback h3 { margin-top: 0; }
 
         .retry-explanation {
           text-align: left;
@@ -624,27 +592,18 @@ export default function IncorrectRetry() {
         }
 
         .retry-error,
-        .retry-error-message {
-          color: #b91c1c;
-        }
+        .retry-error-message { color: #b91c1c; }
 
-        .retry-success {
-          color: #15803d !important;
-        }
+        .retry-success { color: #15803d !important; }
 
         @media (max-width: 500px) {
           .retry-quiz,
           .retry-start,
-          .retry-results {
-            padding: 17px;
-          }
+          .retry-results { padding: 17px; }
 
-          .retry-stats {
-            gap: 7px;
-          }
+          .retry-stats { gap: 7px; }
         }
       `}</style>
     </div>
   );
-            }
-            
+}
