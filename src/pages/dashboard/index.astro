@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import WeeklyPerformanceAnalytics from "../../components/WeeklyPerformanceAnalytics";
 ---
 
 <BaseLayout
@@ -90,6 +91,7 @@ import Footer from "../../components/Footer.astro";
         </div>
       </section>
 
+      <WeeklyPerformanceAnalytics client:load />
       <section class="goals-section">
         <div class="eyebrow">PERSONAL TARGETS</div>
         <h2>My Study Goals 🎯</h2>
