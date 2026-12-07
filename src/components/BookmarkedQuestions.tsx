@@ -48,7 +48,7 @@ export default function BookmarkedQuestions() {
     loadBookmarks();
   }, []);
 
-  async function loadBookmarks() {
+    async function loadBookmarks() {
     setLoading(true);
     setError("");
 
@@ -58,19 +58,13 @@ export default function BookmarkedQuestions() {
 
       if (authError) throw authError;
 
-      const user = authData.user;
-
-      if (!user) {
+      if (!authData.user) {
         throw new Error("Please log in to view your bookmarks.");
       }
 
       const [bookmarkResult, subjectResult, chapterResult] =
         await Promise.all([
-          supabase
-            .from("mcq_student_bookmarks")
-            .select("id, question_id, created_at")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false }),
+          supabase.rpc("get_bookmarked_questions"),
 
           supabase.from("mcq_subjects").select("id, name"),
 
@@ -83,52 +77,28 @@ export default function BookmarkedQuestions() {
       if (subjectResult.error) throw subjectResult.error;
       if (chapterResult.error) throw chapterResult.error;
 
-      const bookmarkRows = bookmarkResult.data || [];
-
       setSubjects(subjectResult.data || []);
       setChapters(chapterResult.data || []);
 
-      if (!bookmarkRows.length) {
-        setItems([]);
-        return;
-      }
+      const bookmarkRows = bookmarkResult.data || [];
 
-      const questionIds = bookmarkRows.map(
-        (bookmark) => bookmark.question_id
-      );
-
-      const { data: questionData, error: questionError } =
-        await supabase
-          .from("mcq_questions")
-          .select(
-            "id, chapter_id, question, option_a, option_b, option_c, option_d, correct_answer, explanation"
-          )
-          .in("id", questionIds);
-
-      if (questionError) throw questionError;
-
-      const questionMap = new Map<number, Question>(
-        ((questionData || []) as Question[]).map((question) => [
-          question.id,
-          question,
-        ])
-      );
-
-      const bookmarkItems: BookmarkItem[] = bookmarkRows
-        .map((bookmark) => {
-          const question = questionMap.get(bookmark.question_id);
-
-          if (!question) return null;
-
-          return {
-            bookmarkId: bookmark.id,
-            question,
-            createdAt: bookmark.created_at,
-          };
+      const bookmarkItems: BookmarkItem[] = bookmarkRows.map(
+        (row: any) => ({
+          bookmarkId: row.bookmark_id,
+          createdAt: row.created_at,
+          question: {
+            id: row.id,
+            chapter_id: row.chapter_id,
+            question: row.question,
+            option_a: row.option_a,
+            option_b: row.option_b,
+            option_c: row.option_c,
+            option_d: row.option_d,
+            correct_answer: row.correct_answer,
+            explanation: row.explanation,
+          },
         })
-        .filter(
-          (item): item is BookmarkItem => item !== null
-        );
+      );
 
       setItems(bookmarkItems);
     } catch (err) {
