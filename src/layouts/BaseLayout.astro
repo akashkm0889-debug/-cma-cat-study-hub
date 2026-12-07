@@ -1,11 +1,15 @@
+
 ---
 import "../styles/global.css";
+import StudyTimeTracker from "../components/StudyTimeTracker";
+
 const {
   title = "CMA-CAT Study Hub | Study Materials, MCQ Practice & Mock Tests",
   description = "Prepare for the CMA CAT examination with subject-wise study materials, MCQ practice, mock tests and revision resources.",
   canonical = new URL(import.meta.env.BASE_URL, Astro.site || "https://example.com").toString()
 } = Astro.props;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -23,7 +27,9 @@ const {
     <title>{title}</title>
     <slot name="head" />
   </head>
+
   <body>
+    <StudyTimeTracker client:load />
     <slot />
   </body>
 </html>
