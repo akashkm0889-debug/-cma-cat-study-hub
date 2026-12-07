@@ -670,6 +670,22 @@ import WeeklyPerformanceAnalytics from "../../components/WeeklyPerformanceAnalyt
   const messageElement = document.querySelector("#account-message");
   const logoutButton = document.querySelector("#logout-button");
 
+
+  // Automatically move Quick Access below account information
+  const quickAccessSection = document.querySelector(".dashboard-links-section");
+  const activitySection = document.querySelector(".activity-section");
+
+  if (quickAccessSection && activitySection) {
+    activitySection.before(quickAccessSection);
+  }
+
+  // Remove the duplicate account message inside Quick Access
+  const accountMessages = document.querySelectorAll("#account-message");
+  if (accountMessages.length > 1) {
+    accountMessages[1].remove();
+  }
+
+
   const goalsForm = document.querySelector("#goals-form") as HTMLFormElement | null;
   const saveButton = document.querySelector("#save-goals") as HTMLButtonElement | null;
   const saveMessage = document.querySelector("#save-message");
