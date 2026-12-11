@@ -1,17 +1,37 @@
+
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import MaterialsLibrary from "../../components/MaterialsLibrary";
 ---
-<BaseLayout title="CMA-CAT Study Materials | CMA-CAT Study Hub" description="Browse CMA-CAT study materials, subject-wise notes, revision PDFs and chapter resources.">
+
+<BaseLayout
+  title="CMA-CAT Study Materials | CMA-CAT Study Hub"
+  description="Browse CMA-CAT study materials, subject-wise notes, revision PDFs and chapter resources."
+>
   <Header />
+
   <main class="subpage">
     <div class="container">
-      <div class="eyebrow">LEARN & REVISE</div><h1>Study <span>Materials</span></h1>
-      <p class="subpage-lead">Find study notes, revision resources and PDFs organised for easier learning.</p>
-      <div class="notice-card"><strong>Resource library is being prepared.</strong><p>In Phase 3, this page will connect to Supabase and automatically display published PDFs from the configured Google Drive folder.</p></div>
-      <a class="button" href={`${import.meta.env.BASE_URL}`}>Back to home</a>
+      <div class="eyebrow">LEARN & REVISE</div>
+
+      <h1>Study <span>Materials</span></h1>
+
+      <p class="subpage-lead">
+        Explore CMA-CAT study notes, chapter-wise PDFs and revision resources.
+        All materials are automatically synchronised with Google Drive.
+      </p>
+
+      <MaterialsLibrary client:load />
+
+      <div style="margin-top: 30px;">
+        <a class="button" href={`${import.meta.env.BASE_URL}`}>
+          Back to home
+        </a>
+      </div>
     </div>
   </main>
+
   <Footer />
 </BaseLayout>
